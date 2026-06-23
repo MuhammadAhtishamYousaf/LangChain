@@ -1,9 +1,18 @@
 from langchain.agents import create_agent
 
+from dotenv import load_dotenv
+load_dotenv()
 
 def get_weather(city: str) -> str:
-    """Get weather for a given city."""
+    """
+    Get the current weather for a given city.
 
+    Args:
+        city: City name.
+
+    Returns:
+        Weather description.
+    """
     return f"It's always sunny in {city}!"
 
 agent = create_agent(
@@ -12,10 +21,14 @@ agent = create_agent(
 )
 
 messages = {"messages" : [{"role": "user", "content": "what is the weather in lahore?"}]}
+
 for chunk in agent.stream(messages, stream_mode="messages", version="v2"):
-    # print(f"✅ Chunk: {chunk}")
-    if chunk['type'] == 'messages':
-        token, metadata  = chunk['data']
-        # print(f"Node : {metadata['langgraph_node']}")
-        print()
-        print(f"Token: {token.content}", end = " ", flush=True)
+    if chunk["type"] != "messages":
+        continue
+
+    token, metadata = chunk["data"]
+    
+    if metadata['langgraph_node'] != 'model':
+        continue
+
+    print(token.content, end = '', flush=True)

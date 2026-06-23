@@ -1,5 +1,5 @@
 from langchain.agents import create_agent
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.runnables import Runnable
 from langchain.messages import AIMessageChunk
 from dotenv import load_dotenv
@@ -7,11 +7,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-model = ChatOpenAI(
-    model="gpt-4o-mini",
-    timeout=None
+model = ChatGoogleGenerativeAI(
+    model="gemini-2.5-flash",
+    thinking_budget=1024,  # or higher
 )
-
 def get_weather(city: str) -> str:
     """Get weather for a given city."""
     return f"It's always sunny in {city}!"
@@ -25,14 +24,11 @@ messages = {"messages" : [{"role": "user", "content": "what is the weather in la
 for token , metadata in agent.stream(messages, stream_mode="messages"):
     if not isinstance(token, AIMessageChunk):
         continue
-    
-    reasoning = [r for r in token.content_blocks if r['type'] == 'reasoning']
-    text = [t for t in token.content_blocks if t['type'] == 'text']
-
+    reasoning = [b for b in token.content_blocks if b["type"] == "reasoning"]
+    text = [b for b in token.content_blocks if b["type"] == "text"]
     if reasoning:
-        print(f"🧠 Reasoning: {reasoning[0]['reasoning']}", end = "")
-    
+        print(f"[thinking] {reasoning[0]['reasoning']}", end="")
     if text:
-        print(f"💬 Text: {text[0]['text']}", end = "")
+        print(text[0]["text"], end="")
 
     

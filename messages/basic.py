@@ -11,7 +11,7 @@ human_msg = HumanMessage("Hello, how are you?")
 
 # Use with chat models
 messages = [system_msg, human_msg]
-response = model.invoke(messages)  # Returns AIMessage
+response: AIMessage = model.invoke(messages)  # Returns AIMessage
 
 # print content and metadata
 print("Content:", response.content)

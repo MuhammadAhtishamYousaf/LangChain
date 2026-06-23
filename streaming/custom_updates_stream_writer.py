@@ -1,5 +1,8 @@
 from langchain.agents import create_agent
 from langgraph.config import get_stream_writer
+from dotenv import load_dotenv
+
+load_dotenv()
 
 def get_weather(city: str) -> str:
     """Get weather for a given city."""
@@ -16,7 +19,6 @@ agent = create_agent(
 )
 
 messages = {"messages" : [{"role": "user", "content": "what is the weather in lahore?"}]}
-for chunk in agent.stream(messages, stream_mode="custom", version="v2"):
+
+for chunk in agent.stream(messages, stream_mode="custom"):
     print(f"✅ Chunk: {chunk}")
-    if chunk['type'] == 'custom':
-        print(f"Data: {chunk['data']}")

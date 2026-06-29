@@ -1,3 +1,5 @@
+from typing import Optional
+
 from langchain.agents import create_agent, AgentState
 from langchain.tools import tool, ToolRuntime
 from langgraph.checkpoint.memory import InMemorySaver
@@ -10,7 +12,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class CustomAgentState(AgentState):
-    user_name: str
+    # user_name: Optional[str]
+    user_name: str | None
 
 class CustomContext(BaseModel):
     user_id: str
@@ -38,7 +41,7 @@ def update_user_info(runtime: ToolRuntime) -> Command:
 def greet(runtime: ToolRuntime) -> str | Command:
     """Greet the user by name if available"""
     print(f"Calling greet tool")
-    user_name = runtime.state.user_name
+    user_name = getattr(runtime.state, 'user_name', None)
     
     if user_name is None:
         return Command(update={
@@ -54,7 +57,7 @@ def greet(runtime: ToolRuntime) -> str | Command:
 @dynamic_prompt
 def dynamic_system_prompt(request: ModelRequest):
     """Generate a dynamic system prompt based on user context."""
-    user_name = request.runtime.context.user_name
+    user_name = getattr(request.runtime.state, 'user_name', 'User')
     system_prompt = f"You are a helpful assistant. Address the user as {user_name}."
     return system_prompt
 

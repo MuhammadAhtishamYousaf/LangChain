@@ -9,7 +9,7 @@ from langgraph.runtime import Runtime
 from langchain_core.runnables import RunnableConfig
 
 @before_model
-def trim_messages(state: AgentState, runtime: Runtime) ->dict[str, Any] | None:
+def trim_messages(state: AgentState, runtime: Runtime) -> dict[str, Any] | None:
     """keep only last few messages to fit context window"""
     messages = state.get("messages", [])
     if len(messages) <= 3:

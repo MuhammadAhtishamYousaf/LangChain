@@ -8,7 +8,7 @@ def get_weather(city: str) -> str:
     return f"It's always sunny in {city}!"
 
 agent  = create_agent(
-    model="gpt-4.1-mini",
+    model="gpt-4.1-nano",
     tools=[get_weather],
     system_prompt="Answer questions about the weather in different cities."
 )
